@@ -18,4 +18,4 @@ The project structure, implementation decisions, feature selection, and final re
 
 ## Notes
 
-AI was not used as a runtime feature inside the application. The app does not call any AI APIs.
+The application includes an optional Groq Whisper transcription feature. This feature only runs when the local server is started with a valid `GROQ_API_KEY`; otherwise, the app works as a standard recording manager.

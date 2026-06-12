@@ -194,6 +194,12 @@ button {
   background: var(--green-soft);
 }
 
+.secondary-button:disabled {
+  cursor: not-allowed;
+  color: #7b8a88;
+  background: #edf2f1;
+}
+
 .primary-button {
   padding: 0 16px;
   color: white;
@@ -423,6 +429,24 @@ textarea {
   background: #edf2f1;
 }
 
+.transcribe-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.transcribe-row span {
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.error-text {
+  margin: 10px 0 0;
+  color: var(--danger);
+  font-size: 0.9rem;
+}
+
 .field-grid,
 .intake-form {
   display: grid;
@@ -532,6 +556,11 @@ label {
 
   .topbar {
     align-items: flex-start;
+  }
+
+  .transcribe-row {
+    align-items: flex-start;
+    flex-direction: column;
   }
 
   .nav-list {

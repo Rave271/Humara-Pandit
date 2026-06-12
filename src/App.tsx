@@ -11,6 +11,7 @@ import {
   RefreshCcw,
   Search,
   Sparkles,
+  Wand2,
 } from 'lucide-react';
 import { consultationTypes, statusOptions } from './data';
 import { loadRecordings, resetRecordings, saveRecordings } from './storage';
@@ -38,6 +39,10 @@ export function App() {
   const [statusFilter, setStatusFilter] = useState<RecordingStatus | 'All'>('All');
   const [draft, setDraft] = useState<RecordingDraft>(emptyDraft);
   const [tagInput, setTagInput] = useState('');
+  const [draftAudioFile, setDraftAudioFile] = useState<File | null>(null);
+  const [audioFiles, setAudioFiles] = useState<Record<string, File>>({});
+  const [transcribingId, setTranscribingId] = useState('');
+  const [transcriptionError, setTranscriptionError] = useState('');
 
   useEffect(() => {
     saveRecordings(recordings);
@@ -95,6 +100,7 @@ export function App() {
       return;
     }
     const objectUrl = URL.createObjectURL(file);
+    setDraftAudioFile(file);
     setDraft((current) => ({
       ...current,
       audioUrl: objectUrl,
@@ -117,9 +123,46 @@ export function App() {
     };
 
     setRecordings((current) => [newRecording, ...current]);
+    if (draftAudioFile) {
+      setAudioFiles((current) => ({ ...current, [newRecording.id]: draftAudioFile }));
+    }
     setSelectedId(newRecording.id);
     setDraft({ ...emptyDraft, date: new Date().toISOString().slice(0, 16) });
+    setDraftAudioFile(null);
     setTagInput('');
+  }
+
+  async function transcribeRecording(recording: Recording) {
+    const audioFile = audioFiles[recording.id];
+    if (!audioFile) {
+      setTranscriptionError('Upload audio for this recording before transcribing.');
+      return;
+    }
+
+    setTranscribingId(recording.id);
+    setTranscriptionError('');
+
+    try {
+      const form = new FormData();
+      form.append('audio', audioFile);
+
+      const response = await fetch('/api/transcribe', {
+        method: 'POST',
+        body: form,
+      });
+      const payload = (await response.json()) as { text?: string; error?: string };
+
+      if (!response.ok) {
+        throw new Error(payload.error ?? 'Transcription failed.');
+      }
+
+      updateSelectedField('transcript', payload.text || 'No speech detected in the uploaded audio.');
+      updateSelectedField('summary', `${recording.summary}\n\nAI transcript generated from uploaded audio.`.trim());
+    } catch (error) {
+      setTranscriptionError(error instanceof Error ? error.message : 'Transcription failed.');
+    } finally {
+      setTranscribingId('');
+    }
   }
 
   function handleReset() {
@@ -261,6 +304,24 @@ export function App() {
                   </div>
                   {selected.audioUrl ? <audio controls src={selected.audioUrl} /> : <div className="audio-placeholder">Audio upload available for new records</div>}
                 </div>
+
+                <div className="transcribe-row">
+                  <button
+                    className="secondary-button"
+                    type="button"
+                    disabled={!audioFiles[selected.id] || transcribingId === selected.id}
+                    onClick={() => transcribeRecording(selected)}
+                  >
+                    <Wand2 size={17} />
+                    {transcribingId === selected.id ? 'Transcribing...' : 'Transcribe Audio'}
+                  </button>
+                  <span>
+                    {audioFiles[selected.id]
+                      ? 'Uses Groq Whisper through the local server.'
+                      : 'Available after adding a recording with audio in this session.'}
+                  </span>
+                </div>
+                {transcriptionError ? <p className="error-text">{transcriptionError}</p> : null}
 
                 <div className="field-grid">
                   <label>

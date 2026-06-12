@@ -171,6 +171,7 @@ button {
 
 .icon-button,
 .secondary-button,
+.danger-button,
 .primary-button {
   display: inline-flex;
   align-items: center;
@@ -194,6 +195,12 @@ button {
   background: var(--green-soft);
 }
 
+.danger-button {
+  padding: 0 13px;
+  color: var(--danger);
+  background: var(--rose-soft);
+}
+
 .secondary-button:disabled {
   cursor: not-allowed;
   color: #7b8a88;
@@ -207,9 +214,17 @@ button {
 }
 
 .primary-button:hover,
+.danger-button:hover,
 .secondary-button:hover,
 .icon-button:hover {
   filter: brightness(0.97);
+}
+
+.action-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
 }
 
 .metrics-grid {

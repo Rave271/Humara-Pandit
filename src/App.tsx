@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 're
 import {
   CalendarDays,
   CheckCircle2,
+  Trash2,
   Download,
   FileAudio,
   Filter,
@@ -93,6 +94,19 @@ export function App() {
         recording.id === selected.id ? { ...recording, [field]: value } : recording,
       ),
     );
+  }
+
+  function deleteRecording(id: string) {
+    setRecordings((current) => {
+      const next = current.filter((recording) => recording.id !== id);
+      setSelectedId(next[0]?.id ?? '');
+      return next;
+    });
+    setAudioFiles((current) => {
+      const next = { ...current };
+      delete next[id];
+      return next;
+    });
   }
 
   function handleFile(file: File | null) {
@@ -279,9 +293,14 @@ export function App() {
                     <p className="eyebrow">{formatDate(selected.date)}</p>
                     <h2>{selected.clientName}</h2>
                   </div>
-                  <button className="secondary-button" type="button" onClick={() => exportRecording(selected)}>
-                    <Download size={17} /> Export
-                  </button>
+                  <div className="action-group">
+                    <button className="danger-button" type="button" onClick={() => deleteRecording(selected.id)}>
+                      <Trash2 size={17} /> Delete
+                    </button>
+                    <button className="secondary-button" type="button" onClick={() => exportRecording(selected)}>
+                      <Download size={17} /> Export
+                    </button>
+                  </div>
                 </div>
 
                 <div className="status-strip">

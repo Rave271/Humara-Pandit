@@ -1,7 +1,11 @@
 import express from 'express';
 import multer from 'multer';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const app = express();
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const distPath = path.join(__dirname, 'dist');
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: {
@@ -47,8 +51,16 @@ app.post('/api/transcribe', upload.single('audio'), async (req, res) => {
   }
 });
 
+if (process.env.NODE_ENV === 'production') {
+  app.use(express.static(distPath));
+
+  app.get(/.*/, (_req, res) => {
+    res.sendFile(path.join(distPath, 'index.html'));
+  });
+}
+
 const port = Number(process.env.PORT ?? 8787);
 
 app.listen(port, () => {
-  console.log(`Transcription server listening on http://localhost:${port}`);
+  console.log(`Server listening on http://localhost:${port}`);
 });

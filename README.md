@@ -62,6 +62,30 @@ Keep `npm run dev` running in the first terminal. After adding a recording with 
 npm run build
 ```
 
+## Deploy On Render
+
+This project can be deployed as one Render Web Service. The Express server serves the built Vite app and also handles `/api/transcribe`.
+
+1. Push this repository to GitHub.
+2. In Render, create a new **Web Service** from the GitHub repository.
+3. Use these settings:
+
+```text
+Runtime: Node
+Build Command: npm install && npm run build
+Start Command: npm start
+```
+
+4. Add this environment variable in Render:
+
+```text
+GROQ_API_KEY=your_groq_key_here
+```
+
+5. Deploy the service. Render will provide a public URL after the deploy finishes.
+
+Do not commit `.env`; add secrets only through Render's environment variable settings.
+
 ## Demo Flow
 
 1. Start on the dashboard and explain the consultation review queue.
